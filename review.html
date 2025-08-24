@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineReview - Movie Reviews & Ratings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .star-rating {
+            display: inline-flex;
+            gap: 2px;
+        }
+        .star {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #d1d5db;
+            transition: color 0.2s;
+        }
+        .star.filled {
+            color: #fbbf24;
+        }
+        .star:hover {
+            color: #f59e0b;
+        }
+        .movie-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 min-h-screen text-white">
+    <!-- Header -->
+    <header class="bg-black bg-opacity-50 backdrop-blur-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-yellow-400 to-red-500 bg-clip-text text-transparent">
+                    🎬 CineReview
+                </h1>
+                <div class="flex items-center space-x-6">
+                    <!-- Search Bar -->
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Search movies & series..." 
+                            class="w-64 px-4 py-2 pl-10 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:bg-opacity-30"
+                            onkeyup="handleSearch(event)"
+                        >
+                        <div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-300">
+                            🔍
+                        </div>
+                        <!-- Search Results Dropdown -->
+                        <div id="search-results" class="absolute top-full left-0 right-0 mt-2 bg-black bg-opacity-90 backdrop-blur-md rounded-lg shadow-xl max-h-96 overflow-y-auto z-50 hidden">
+                            <!-- Search results will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <nav class="hidden md:flex space-x-8">
+                        <button onclick="showSection('home')" class="nav-btn text-white hover:text-yellow-400 transition-colors">Home</button>
+                        <button onclick="showSection('bollywood')" class="nav-btn text-white hover:text-yellow-400 transition-colors">Bollywood</button>
+                        <button onclick="showSection('hollywood')" class="nav-btn text-white hover:text-yellow-400 transition-colors">Hollywood</button>
+                        <button onclick="showSection('webseries')" class="nav-btn text-white hover:text-yellow-400 transition-colors">Web Series</button>
+                        <button onclick="showSection('profile')" class="nav-btn text-white hover:text-yellow-400 transition-colors">Profile</button>
+                        <button onclick="showSection('add-review')" class="nav-btn bg-yellow-500 hover:bg-yellow-600 px-4 py-2 rounded-lg text-black font-semibold transition-colors">Add Review</button>
+                    </nav>
+                </div>
+                <div id="user-status" class="flex items-center space-x-4">
+                    <span id="welcome-message" class="hidden text-sm"></span>
+                    <div id="user-avatar" class="hidden profile-avatar bg-gradient-to-r from-yellow-400 to-red-500"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Section -->
+    <section id="home" class="section-content">
+        <div class="container mx-auto px-6 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl font-bold mb-4">Welcome to CineReview</h2>
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto">Discover, rate, and review movies from Bollywood and Hollywood. Share your thoughts with fellow movie enthusiasts!</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-12">
+                <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 text-center">
+                    <div class="text-6xl mb-4">🎭</div>
+                    <h3 class="text-2xl font-bold mb-4">Bollywood</h3>
+                    <p class="text-gray-300 mb-6">Explore the vibrant world of Indian cinema with reviews and ratings</p>
+                    <button onclick="showSection('bollywood')" class="bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-lg font-semibold transition-colors">Explore Bollywood</button>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 text-center">
+                    <div class="text-6xl mb-4">🎪</div>
+                    <h3 class="text-2xl font-bold mb-4">Hollywood</h3>
+                    <p class="text-gray-300 mb-6">Dive into the latest blockbusters and classics from Hollywood</p>
+                    <button onclick="showSection('hollywood')" class="bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-semibold transition-colors">Explore Hollywood</button>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8 text-center">
+                    <div class="text-6xl mb-4">📺</div>
+                    <h3 class="text-2xl font-bold mb-4">Web Series</h3>
+                    <p class="text-gray-300 mb-6">Binge-watch the best web series from around the world</p>
+                    <button onclick="showSection('webseries')" class="bg-purple-500 hover:bg-purple-600 px-6 py-3 rounded-lg font-semibold transition-colors">Explore Web Series</button>
+                </div>
+            </div>
+
+            <!-- Featured Reviews -->
+            <div class="mb-12">
+                <h3 class="text-3xl font-bold mb-8 text-center">Featured Reviews</h3>
+                <div class="grid md:grid-cols-3 gap-6" id="featured-reviews">
+                    <!-- Featured reviews will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Fan Favourites Section -->
+            <div class="mb-12">
+                <h3 class="text-3xl font-bold mb-8 text-center">❤️ Fan Favourites</h3>
+                <p class="text-center text-gray-300 mb-8 max-w-2xl mx-auto">The most beloved movies and series chosen by our community based on ratings and reviews</p>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="fan-favourites">
+                    <!-- Fan favourites will be populated by JavaScript -->
+                </div>
+                
+                <!-- View All Button -->
+                <div class="text-center">
+                    <button onclick="showAllFavourites()" class="bg-gradient-to-r from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 px-8 py-3 rounded-lg font-semibold transition-all transform hover:scale-105">
+                        View All Fan Favourites
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 10 of the Month -->
+            <div class="mb-12">
+                <h3 class="text-3xl font-bold mb-8 text-center">🏆 Top 10 of the Month</h3>
+                <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Top Movies Column -->
+                        <div>
+                            <h4 class="text-xl font-bold mb-6 text-center text-yellow-400">🎬 Top Movies</h4>
+                            <div class="space-y-3" id="top-movies-list">
+                                <!-- Top movies will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Top Series Column -->
+                        <div>
+                            <h4 class="text-xl font-bold mb-6 text-center text-purple-400">📺 Top Series</h4>
+                            <div class="space-y-3" id="top-series-list">
+                                <!-- Top series will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="section-content hidden">
+        <div class="container mx-auto px-6 py-12">
+            <div class="max-w-2xl mx-auto">
+                <!-- Profile Creation Form -->
+                <div id="profile-creation" class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8">
+                    <h2 class="text-4xl font-bold mb-8 text-center">Create Your Profile</h2>
+                    <form id="profile-form">
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Full Name</label>
+                            <input type="text" id="profile-name" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Email Address</label>
+                            <input type="email" id="profile-email" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your email address" required>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Favorite Genre</label>
+                            <select id="profile-genre" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                                <option value="">Select your favorite genre</option>
+                                <option value="action">Action</option>
+                                <option value="comedy">Comedy</option>
+                                <option value="drama">Drama</option>
+                                <option value="horror">Horror</option>
+                                <option value="romance">Romance</option>
+                                <option value="sci-fi">Sci-Fi</option>
+                                <option value="thriller">Thriller</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Bio (Optional)</label>
+                            <textarea id="profile-bio" rows="3" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none" placeholder="Tell us about your movie preferences..."></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-yellow-500 to-red-500 hover:from-yellow-600 hover:to-red-600 px-6 py-3 rounded-lg font-semibold text-black transition-all transform hover:scale-105">
+                            Create Profile
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Profile Display -->
+                <div id="profile-display" class="hidden bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8">
+                    <div class="text-center mb-8">
+                        <div id="display-avatar" class="profile-avatar bg-gradient-to-r from-yellow-400 to-red-500 mx-auto mb-4"></div>
+                        <h2 id="display-name" class="text-3xl font-bold mb-2"></h2>
+                        <p id="display-email" class="text-gray-300 mb-2"></p>
+                        <span id="display-genre" class="bg-purple-500 px-3 py-1 rounded-full text-sm"></span>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">About Me</h3>
+                        <p id="display-bio" class="text-gray-300"></p>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">My Review Stats</h3>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="bg-white bg-opacity-5 rounded-lg p-4 text-center">
+                                <div id="reviews-count" class="text-2xl font-bold text-yellow-400">0</div>
+                                <div class="text-sm text-gray-300">Reviews</div>
+                            </div>
+                            <div class="bg-white bg-opacity-5 rounded-lg p-4 text-center">
+                                <div id="avg-rating" class="text-2xl font-bold text-green-400">0</div>
+                                <div class="text-sm text-gray-300">Avg Rating</div>
+                            </div>
+                            <div class="bg-white bg-opacity-5 rounded-lg p-4 text-center">
+                                <div id="member-since" class="text-2xl font-bold text-blue-400">2024</div>
+                                <div class="text-sm text-gray-300">Member Since</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold mb-4">My Recent Reviews</h3>
+                        <div id="user-reviews" class="space-y-4">
+                            <p class="text-gray-400 text-center py-8">No reviews yet. Start reviewing movies!</p>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button onclick="editProfile()" class="flex-1 bg-blue-500 hover:bg-blue-600 px-6 py-3 rounded-lg font-semibold transition-colors">
+                            Edit Profile
+                        </button>
+                        <button onclick="logoutUser()" class="flex-1 bg-red-500 hover:bg-red-600 px-6 py-3 rounded-lg font-semibold transition-colors">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bollywood Section -->
+    <section id="bollywood" class="section-content hidden">
+        <div class="container mx-auto px-6 py-12">
+            <h2 class="text-4xl font-bold mb-8 text-center">🎭 Bollywood Movies</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="bollywood-movies">
+                <!-- Bollywood movies will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Hollywood Section -->
+    <section id="hollywood" class="section-content hidden">
+        <div class="container mx-auto px-6 py-12">
+            <h2 class="text-4xl font-bold mb-8 text-center">🎪 Hollywood Movies</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="hollywood-movies">
+                <!-- Hollywood movies will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Web Series Section -->
+    <section id="webseries" class="section-content hidden">
+        <div class="container mx-auto px-6 py-12">
+            <h2 class="text-4xl font-bold mb-8 text-center">📺 Web Series</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="webseries-shows">
+                <!-- Web series will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Review Section -->
+    <section id="add-review" class="section-content hidden">
+        <div class="container mx-auto px-6 py-12">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-4xl font-bold mb-8 text-center">Add Your Review</h2>
+                <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-8">
+                    <form id="review-form">
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Movie Title</label>
+                            <input type="text" id="movie-title" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter movie title" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Industry</label>
+                            <select id="movie-industry" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400" required>
+                                <option value="">Select Category</option>
+                                <option value="bollywood">Bollywood</option>
+                                <option value="hollywood">Hollywood</option>
+                                <option value="webseries">Web Series</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Your Rating</label>
+                            <div class="star-rating" id="user-rating">
+                                <span class="star" data-rating="1">★</span>
+                                <span class="star" data-rating="2">★</span>
+                                <span class="star" data-rating="3">★</span>
+                                <span class="star" data-rating="4">★</span>
+                                <span class="star" data-rating="5">★</span>
+                                <span class="star" data-rating="6">★</span>
+                                <span class="star" data-rating="7">★</span>
+                                <span class="star" data-rating="8">★</span>
+                                <span class="star" data-rating="9">★</span>
+                                <span class="star" data-rating="10">★</span>
+                            </div>
+                            <p class="text-sm text-gray-300 mt-2">Rating: <span id="rating-display">0</span>/10</p>
+                        </div>
+
+                        <div class="mb-6" id="reviewer-name-field">
+                            <label class="block text-lg font-semibold mb-2">Your Name</label>
+                            <input type="text" id="reviewer-name" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Enter your name" required>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-lg font-semibold mb-2">Your Review</label>
+                            <textarea id="review-text" rows="5" class="w-full px-4 py-3 rounded-lg bg-white bg-opacity-20 border border-white border-opacity-30 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400 resize-none" placeholder="Share your thoughts about the movie..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-yellow-500 to-red-500 hover:from-yellow-600 hover:to-red-600 px-6 py-3 rounded-lg font-semibold text-black transition-all transform hover:scale-105">
+                            Submit Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Movie Detail Modal -->
+    <div id="movie-modal" class="fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <h3 id="modal-title" class="text-3xl font-bold"></h3>
+                    <button onclick="closeModal()" class="text-white hover:text-red-400 text-2xl">✕</button>
+                </div>
+                <div id="modal-content">
+                    <!-- Modal content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fan Favourites Modal -->
+    <div id="favourites-modal" class="fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white bg-opacity-10 backdrop-blur-md rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h3 class="text-3xl font-bold mb-2">❤️ All Fan Favourites</h3>
+                        <p class="text-gray-300">Complete collection of community's most loved movies and series</p>
+                    </div>
+                    <button onclick="closeFavouritesModal()" class="text-white hover:text-red-400 text-2xl">✕</button>
+                </div>
+                <div id="all-favourites-content" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- All favourites content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample movie and web series data with SVG posters
+        const movies = {
+            bollywood: [
+                {
+                    id: 1,
+                    title: "RRR",
+                    rating: 8.5,
+                    year: 2022,
+                    genre: "Action, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="rrr-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ff6b35"/>
+                                <stop offset="100%" style="stop-color:#f7931e"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#rrr-bg)"/>
+                        <circle cx="100" cy="150" r="60" fill="#fff" opacity="0.2"/>
+                        <text x="100" y="160" text-anchor="middle" fill="white" font-size="24" font-weight="bold">RRR</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🔥 Epic Action</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Arjun K", rating: 9, text: "Spectacular visuals and incredible action sequences. A masterpiece!" },
+                        { name: "Priya S", rating: 8, text: "Amazing cinematography and performances. Loved every minute!" }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Dangal",
+                    rating: 8.8,
+                    year: 2016,
+                    genre: "Biography, Drama, Sport",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="dangal-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#2c5530"/>
+                                <stop offset="100%" style="stop-color:#4a7c59"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#dangal-bg)"/>
+                        <circle cx="100" cy="120" r="40" fill="#ffd700" opacity="0.8"/>
+                        <text x="100" y="180" text-anchor="middle" fill="white" font-size="20" font-weight="bold">DANGAL</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🥇 Wrestling Drama</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Rohit M", rating: 9, text: "Inspiring story with brilliant acting by Aamir Khan." },
+                        { name: "Sneha P", rating: 8, text: "Emotional and motivating. Great family film!" }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "3 Idiots",
+                    rating: 8.4,
+                    year: 2009,
+                    genre: "Comedy, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="idiots-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1e3a8a"/>
+                                <stop offset="100%" style="stop-color:#3b82f6"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#idiots-bg)"/>
+                        <circle cx="70" cy="120" r="15" fill="#fbbf24"/>
+                        <circle cx="100" cy="120" r="15" fill="#fbbf24"/>
+                        <circle cx="130" cy="120" r="15" fill="#fbbf24"/>
+                        <text x="100" y="180" text-anchor="middle" fill="white" font-size="18" font-weight="bold">3 IDIOTS</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">😄 Comedy Classic</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Vikram L", rating: 9, text: "Perfect blend of comedy and meaningful message." },
+                        { name: "Anita R", rating: 8, text: "Timeless classic that never gets old!" }
+                    ]
+                },
+                {
+                    id: 7,
+                    title: "Baahubali 2",
+                    rating: 8.2,
+                    year: 2017,
+                    genre: "Action, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="baahubali-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#7c2d12"/>
+                                <stop offset="100%" style="stop-color:#dc2626"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#baahubali-bg)"/>
+                        <polygon points="100,80 120,120 160,120 130,150 140,190 100,170 60,190 70,150 40,120 80,120" fill="#ffd700"/>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="16" font-weight="bold">BAAHUBALI 2</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">⚔️ Epic Fantasy</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Kiran P", rating: 8, text: "Grand visuals and epic storytelling. A cinematic experience!" },
+                        { name: "Meera S", rating: 8, text: "Spectacular action sequences and emotional depth." }
+                    ]
+                },
+                {
+                    id: 8,
+                    title: "Zindagi Na Milegi Dobara",
+                    rating: 8.1,
+                    year: 2011,
+                    genre: "Adventure, Comedy, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="znmd-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#0891b2"/>
+                                <stop offset="100%" style="stop-color:#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#znmd-bg)"/>
+                        <circle cx="100" cy="100" r="50" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                        <circle cx="100" cy="100" r="30" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="14" font-weight="bold">ZINDAGI NA</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="14" font-weight="bold">MILEGI DOBARA</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🌍 Adventure</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Rahul K", rating: 8, text: "Perfect friendship goals and beautiful locations!" },
+                        { name: "Kavya M", rating: 8, text: "Feel-good movie with great music and adventure." }
+                    ]
+                },
+                {
+                    id: 9,
+                    title: "Queen",
+                    rating: 8.3,
+                    year: 2013,
+                    genre: "Comedy, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="queen-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ec4899"/>
+                                <stop offset="100%" style="stop-color:#f97316"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#queen-bg)"/>
+                        <polygon points="100,70 110,90 130,90 116,102 122,122 100,110 78,122 84,102 70,90 90,90" fill="#ffd700"/>
+                        <text x="100" y="180" text-anchor="middle" fill="white" font-size="24" font-weight="bold">QUEEN</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">👑 Empowerment</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Priyanka R", rating: 9, text: "Kangana's brilliant performance. Inspiring and funny!" },
+                        { name: "Amit S", rating: 8, text: "Heartwarming story of self-discovery and independence." }
+                    ]
+                }
+            ],
+            hollywood: [
+                {
+                    id: 4,
+                    title: "The Dark Knight",
+                    rating: 9.0,
+                    year: 2008,
+                    genre: "Action, Crime, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="batman-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1f2937"/>
+                                <stop offset="100%" style="stop-color:#000000"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#batman-bg)"/>
+                        <ellipse cx="100" cy="120" rx="40" ry="20" fill="#fbbf24"/>
+                        <path d="M 80 120 Q 100 100 120 120 Q 100 140 80 120" fill="#000"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="16" font-weight="bold">THE DARK</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="16" font-weight="bold">KNIGHT</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🦇 Superhero</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "John D", rating: 10, text: "Heath Ledger's Joker is legendary. Perfect superhero film!" },
+                        { name: "Sarah M", rating: 9, text: "Dark, intense, and brilliantly crafted. A masterpiece!" }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: "Inception",
+                    rating: 8.8,
+                    year: 2010,
+                    genre: "Action, Sci-Fi, Thriller",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="inception-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1e40af"/>
+                                <stop offset="100%" style="stop-color:#7c3aed"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#inception-bg)"/>
+                        <rect x="50" y="100" width="100" height="100" fill="none" stroke="#fbbf24" stroke-width="2" transform="rotate(45 100 150)"/>
+                        <rect x="70" y="120" width="60" height="60" fill="none" stroke="#fbbf24" stroke-width="2" transform="rotate(45 100 150)"/>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="18" font-weight="bold">INCEPTION</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🧠 Mind-Bender</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Mike R", rating: 9, text: "Mind-bending plot with stunning visuals. Nolan at his best!" },
+                        { name: "Emma T", rating: 8, text: "Complex but rewarding. Multiple viewings recommended!" }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "Parasite",
+                    rating: 8.6,
+                    year: 2019,
+                    genre: "Comedy, Drama, Thriller",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="parasite-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#166534"/>
+                                <stop offset="100%" style="stop-color:#15803d"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#parasite-bg)"/>
+                        <rect x="60" y="80" width="80" height="60" fill="#000" opacity="0.7"/>
+                        <rect x="60" y="140" width="80" height="60" fill="#fbbf24" opacity="0.8"/>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="20" font-weight="bold">PARASITE</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🏆 Oscar Winner</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Alex K", rating: 9, text: "Brilliant social commentary with perfect execution." },
+                        { name: "Lisa W", rating: 8, text: "Unpredictable and thought-provoking. Deserved all the awards!" }
+                    ]
+                },
+                {
+                    id: 10,
+                    title: "Avengers: Endgame",
+                    rating: 8.4,
+                    year: 2019,
+                    genre: "Action, Adventure, Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="avengers-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#7c2d12"/>
+                                <stop offset="100%" style="stop-color:#dc2626"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#avengers-bg)"/>
+                        <text x="100" y="120" text-anchor="middle" fill="#ffd700" font-size="48" font-weight="bold">A</text>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="16" font-weight="bold">AVENGERS</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="16" font-weight="bold">ENDGAME</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">⚡ Epic Finale</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Chris P", rating: 9, text: "Perfect conclusion to the MCU saga. Emotional and epic!" },
+                        { name: "Jessica L", rating: 8, text: "Three hours of pure entertainment. Worth the wait!" }
+                    ]
+                },
+                {
+                    id: 11,
+                    title: "Interstellar",
+                    rating: 8.6,
+                    year: 2014,
+                    genre: "Adventure, Drama, Sci-Fi",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="interstellar-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#0f172a"/>
+                                <stop offset="100%" style="stop-color:#1e293b"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#interstellar-bg)"/>
+                        <circle cx="100" cy="120" r="40" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                        <circle cx="100" cy="120" r="25" fill="none" stroke="#fbbf24" stroke-width="1"/>
+                        <circle cx="100" cy="120" r="10" fill="#fbbf24"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="16" font-weight="bold">INTERSTELLAR</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🌌 Space Epic</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "David K", rating: 9, text: "Visually stunning with deep emotional core. Nolan's masterpiece!" },
+                        { name: "Rachel M", rating: 8, text: "Complex science fiction with heart. Amazing soundtrack!" }
+                    ]
+                },
+                {
+                    id: 12,
+                    title: "The Shawshank Redemption",
+                    rating: 9.3,
+                    year: 1994,
+                    genre: "Drama",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="shawshank-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#374151"/>
+                                <stop offset="100%" style="stop-color:#6b7280"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#shawshank-bg)"/>
+                        <rect x="70" y="80" width="60" height="80" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                        <rect x="80" y="90" width="40" height="60" fill="none" stroke="#fbbf24" stroke-width="1"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="14" font-weight="bold">THE SHAWSHANK</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="14" font-weight="bold">REDEMPTION</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🗝️ Hope & Freedom</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Robert T", rating: 10, text: "Timeless classic about hope and friendship. Perfect storytelling!" },
+                        { name: "Maria G", rating: 9, text: "Emotional masterpiece that gets better with each viewing." }
+                    ]
+                }
+            ],
+            webseries: [
+                {
+                    id: 13,
+                    title: "Stranger Things",
+                    rating: 8.7,
+                    year: 2016,
+                    genre: "Drama, Fantasy, Horror",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="stranger-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#7c2d12"/>
+                                <stop offset="100%" style="stop-color:#dc2626"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#stranger-bg)"/>
+                        <rect x="50" y="100" width="100" height="2" fill="#fbbf24"/>
+                        <rect x="50" y="110" width="100" height="2" fill="#fbbf24"/>
+                        <rect x="50" y="120" width="100" height="2" fill="#fbbf24"/>
+                        <text x="100" y="160" text-anchor="middle" fill="white" font-size="16" font-weight="bold">STRANGER</text>
+                        <text x="100" y="180" text-anchor="middle" fill="white" font-size="16" font-weight="bold">THINGS</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">👾 Sci-Fi Horror</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Mike S", rating: 9, text: "Perfect blend of 80s nostalgia and supernatural horror. Amazing cast!" },
+                        { name: "Sarah J", rating: 8, text: "Great character development and thrilling storylines. Binged it!" }
+                    ]
+                },
+                {
+                    id: 14,
+                    title: "The Crown",
+                    rating: 8.6,
+                    year: 2016,
+                    genre: "Biography, Drama, History",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="crown-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1e40af"/>
+                                <stop offset="100%" style="stop-color:#3730a3"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#crown-bg)"/>
+                        <polygon points="100,80 110,100 130,100 116,112 122,132 100,120 78,132 84,112 70,100 90,100" fill="#ffd700"/>
+                        <circle cx="100" cy="100" r="25" fill="none" stroke="#ffd700" stroke-width="2"/>
+                        <text x="100" y="180" text-anchor="middle" fill="white" font-size="20" font-weight="bold">THE CROWN</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">👑 Royal Drama</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Elizabeth R", rating: 9, text: "Stunning production values and exceptional acting. Historical masterpiece!" },
+                        { name: "James M", rating: 8, text: "Fascinating insight into the British Royal Family. Beautifully crafted." }
+                    ]
+                },
+                {
+                    id: 15,
+                    title: "Breaking Bad",
+                    rating: 9.5,
+                    year: 2008,
+                    genre: "Crime, Drama, Thriller",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="bb-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#166534"/>
+                                <stop offset="100%" style="stop-color:#15803d"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#bb-bg)"/>
+                        <rect x="60" y="100" width="80" height="80" fill="#fbbf24" opacity="0.8"/>
+                        <text x="100" y="140" text-anchor="middle" fill="black" font-size="24" font-weight="bold">Br</text>
+                        <text x="100" y="160" text-anchor="middle" fill="black" font-size="24" font-weight="bold">Ba</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="16" font-weight="bold">BREAKING BAD</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">⚗️ Crime Drama</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Walter W", rating: 10, text: "The greatest TV series ever made. Perfect writing and character development!" },
+                        { name: "Jesse P", rating: 9, text: "Intense, gripping, and emotionally devastating. A masterclass in storytelling." }
+                    ]
+                },
+                {
+                    id: 16,
+                    title: "Sacred Games",
+                    rating: 8.6,
+                    year: 2018,
+                    genre: "Crime, Drama, Thriller",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="sg-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#7c2d12"/>
+                                <stop offset="100%" style="stop-color:#dc2626"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#sg-bg)"/>
+                        <circle cx="100" cy="120" r="40" fill="none" stroke="#ffd700" stroke-width="3"/>
+                        <text x="100" y="125" text-anchor="middle" fill="#ffd700" font-size="20" font-weight="bold">ॐ</text>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="16" font-weight="bold">SACRED</text>
+                        <text x="100" y="220" text-anchor="middle" fill="white" font-size="16" font-weight="bold">GAMES</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🔫 Indian Crime</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Sartaj S", rating: 9, text: "Gritty and realistic portrayal of Mumbai's underworld. Brilliant performances!" },
+                        { name: "Ganesh G", rating: 8, text: "Complex narrative with excellent character development. Netflix India's best!" }
+                    ]
+                },
+                {
+                    id: 17,
+                    title: "The Office",
+                    rating: 8.9,
+                    year: 2005,
+                    genre: "Comedy",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="office-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#374151"/>
+                                <stop offset="100%" style="stop-color:#6b7280"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#office-bg)"/>
+                        <rect x="70" y="90" width="60" height="80" fill="#fbbf24" opacity="0.8"/>
+                        <rect x="80" y="100" width="40" height="60" fill="#374151"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="18" font-weight="bold">THE OFFICE</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">😂 Workplace Comedy</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Jim H", rating: 9, text: "Hilarious and heartwarming. The perfect comfort show!" },
+                        { name: "Pam B", rating: 9, text: "Amazing character development and genuine laughs. Rewatchable forever!" }
+                    ]
+                },
+                {
+                    id: 18,
+                    title: "Money Heist",
+                    rating: 8.3,
+                    year: 2017,
+                    genre: "Action, Crime, Mystery",
+                    poster: `<svg viewBox="0 0 200 300" class="w-full h-48 rounded-lg mb-4">
+                        <defs>
+                            <linearGradient id="mh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#dc2626"/>
+                                <stop offset="100%" style="stop-color:#7c2d12"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="300" fill="url(#mh-bg)"/>
+                        <ellipse cx="100" cy="120" rx="30" ry="40" fill="#fbbf24"/>
+                        <circle cx="90" cy="110" r="3" fill="#000"/>
+                        <circle cx="110" cy="110" r="3" fill="#000"/>
+                        <path d="M 85 130 Q 100 140 115 130" stroke="#000" stroke-width="2" fill="none"/>
+                        <text x="100" y="200" text-anchor="middle" fill="white" font-size="16" font-weight="bold">MONEY HEIST</text>
+                        <text x="100" y="280" text-anchor="middle" fill="white" font-size="12">🎭 Spanish Thriller</text>
+                    </svg>`,
+                    reviews: [
+                        { name: "Professor", rating: 9, text: "Brilliant heist series with complex characters and plot twists!" },
+                        { name: "Tokyo", rating: 8, text: "Addictive storytelling with emotional depth. Bella ciao!" }
+                    ]
+                }
+            ]
+        };
+
+        let userRating = 0;
+        let allMovies = [...movies.bollywood, ...movies.hollywood, ...movies.webseries];
+        let currentUser = null;
+        let userReviews = [];
+
+        // Check for existing user on page load
+        window.addEventListener('load', function() {
+            const savedUser = localStorage.getItem('cineReviewUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserInterface();
+                loadUserReviews();
+            }
+        });
+
+        // Profile management
+        function updateUserInterface() {
+            if (currentUser) {
+                document.getElementById('welcome-message').textContent = `Welcome, ${currentUser.name}!`;
+                document.getElementById('welcome-message').classList.remove('hidden');
+                document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('user-avatar').classList.remove('hidden');
+                
+                // Hide name field in review form
+                document.getElementById('reviewer-name-field').style.display = 'none';
+                
+                showProfileDisplay();
+            } else {
+                document.getElementById('welcome-message').classList.add('hidden');
+                document.getElementById('user-avatar').classList.add('hidden');
+                document.getElementById('reviewer-name-field').style.display = 'block';
+                showProfileCreation();
+            }
+        }
+
+        function showProfileCreation() {
+            document.getElementById('profile-creation').classList.remove('hidden');
+            document.getElementById('profile-display').classList.add('hidden');
+        }
+
+        function showProfileDisplay() {
+            document.getElementById('profile-creation').classList.add('hidden');
+            document.getElementById('profile-display').classList.remove('hidden');
+            
+            // Populate profile display
+            document.getElementById('display-name').textContent = currentUser.name;
+            document.getElementById('display-email').textContent = currentUser.email;
+            document.getElementById('display-genre').textContent = currentUser.genre.charAt(0).toUpperCase() + currentUser.genre.slice(1);
+            document.getElementById('display-bio').textContent = currentUser.bio || 'No bio provided.';
+            document.getElementById('display-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            // Update stats
+            updateUserStats();
+        }
+
+        function updateUserStats() {
+            const reviewCount = userReviews.length;
+            const avgRating = reviewCount > 0 ? (userReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1) : 0;
+            
+            document.getElementById('reviews-count').textContent = reviewCount;
+            document.getElementById('avg-rating').textContent = avgRating;
+            document.getElementById('member-since').textContent = currentUser.memberSince || new Date().getFullYear();
+            
+            // Show recent reviews
+            const recentReviews = userReviews.slice(-3).reverse();
+            const reviewsContainer = document.getElementById('user-reviews');
+            
+            if (recentReviews.length > 0) {
+                reviewsContainer.innerHTML = recentReviews.map(review => `
+                    <div class="bg-white bg-opacity-5 rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-semibold">${review.movieTitle}</span>
+                            <span class="text-yellow-400">${review.rating}/10 ⭐</span>
+                        </div>
+                        <p class="text-gray-300 text-sm">${review.text}</p>
+                    </div>
+                `).join('');
+            } else {
+                reviewsContainer.innerHTML = '<p class="text-gray-400 text-center py-8">No reviews yet. Start reviewing movies!</p>';
+            }
+        }
+
+        function loadUserReviews() {
+            const savedReviews = localStorage.getItem(`userReviews_${currentUser.email}`);
+            if (savedReviews) {
+                userReviews = JSON.parse(savedReviews);
+            }
+        }
+
+        function saveUserReviews() {
+            if (currentUser) {
+                localStorage.setItem(`userReviews_${currentUser.email}`, JSON.stringify(userReviews));
+            }
+        }
+
+        function editProfile() {
+            // Populate form with current data
+            document.getElementById('profile-name').value = currentUser.name;
+            document.getElementById('profile-email').value = currentUser.email;
+            document.getElementById('profile-genre').value = currentUser.genre;
+            document.getElementById('profile-bio').value = currentUser.bio || '';
+            
+            showProfileCreation();
+        }
+
+        function logoutUser() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                userReviews = [];
+                localStorage.removeItem('cineReviewUser');
+                updateUserInterface();
+                showSection('home');
+            }
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            if (sectionName === 'bollywood') {
+                displayMovies('bollywood');
+            } else if (sectionName === 'hollywood') {
+                displayMovies('hollywood');
+            } else if (sectionName === 'webseries') {
+                displayMovies('webseries');
+            } else if (sectionName === 'home') {
+                displayFeaturedReviews();
+            } else if (sectionName === 'profile') {
+                updateUserInterface();
+            }
+        }
+
+        // Display movies and web series
+        function displayMovies(category) {
+            const containerId = category === 'webseries' ? 'webseries-shows' : `${category}-movies`;
+            const container = document.getElementById(containerId);
+            const movieList = movies[category];
+            
+            container.innerHTML = movieList.map(movie => `
+                <div class="movie-card bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-6 cursor-pointer" onclick="showMovieDetails(${movie.id})">
+                    ${movie.poster}
+                    <h3 class="text-xl font-bold mb-2">${movie.title}</h3>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-yellow-400 font-semibold text-lg">${movie.rating}/10 ⭐</span>
+                        <span class="text-gray-300">${movie.year}</span>
+                    </div>
+                    <p class="text-gray-300 text-sm mb-4">${movie.genre}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-400">${movie.reviews.length} reviews</span>
+                        <button class="text-yellow-400 hover:text-yellow-300 text-sm font-semibold">View Details →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display featured reviews
+        function displayFeaturedReviews() {
+            const container = document.getElementById('featured-reviews');
+            const featuredMovies = [movies.bollywood[0], movies.hollywood[0], movies.bollywood[1]];
+            
+            container.innerHTML = featuredMovies.map(movie => `
+                <div class="movie-card bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-6 cursor-pointer" onclick="showMovieDetails(${movie.id})">
+                    ${movie.poster}
+                    <h3 class="text-lg font-bold mb-2">${movie.title}</h3>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-yellow-400 font-semibold">${movie.rating}/10 ⭐</span>
+                        <span class="text-gray-300 text-sm">${movie.year}</span>
+                    </div>
+                    <p class="text-gray-300 text-sm">${movie.genre}</p>
+                </div>
+            `).join('');
+            
+            // Display fan favourites
+            displayFanFavourites();
+            
+            // Also display top 10 lists
+            displayTopLists();
+        }
+
+        // Display fan favourites
+        function displayFanFavourites() {
+            const container = document.getElementById('fan-favourites');
+            
+            // Get top rated movies and series (rating >= 8.5) from all categories
+            const fanFavourites = allMovies
+                .filter(movie => movie.rating >= 8.5)
+                .sort((a, b) => b.rating - a.rating)
+                .slice(0, 8); // Show top 8 on homepage
+            
+            container.innerHTML = fanFavourites.map(movie => {
+                const category = movies.bollywood.includes(movie) ? 'Bollywood' : 
+                               movies.hollywood.includes(movie) ? 'Hollywood' : 'Web Series';
+                const categoryColor = category === 'Bollywood' ? 'bg-orange-500' : 
+                                    category === 'Hollywood' ? 'bg-red-500' : 'bg-purple-500';
+                
+                return `
+                    <div class="movie-card bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-4 cursor-pointer relative overflow-hidden" onclick="showMovieDetails(${movie.id})">
+                        <!-- Category Badge -->
+                        <div class="absolute top-3 right-3 ${categoryColor} text-xs px-2 py-1 rounded-full text-white font-semibold z-10">
+                            ${category}
+                        </div>
+                        
+                        <!-- Heart Icon for Favourites -->
+                        <div class="absolute top-3 left-3 text-pink-500 text-xl z-10">
+                            ❤️
+                        </div>
+                        
+                        ${movie.poster}
+                        <h3 class="text-lg font-bold mb-2 truncate">${movie.title}</h3>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-yellow-400 font-semibold text-lg">${movie.rating}/10 ⭐</span>
+                            <span class="text-gray-300 text-sm">${movie.year}</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-3 truncate">${movie.genre}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">${movie.reviews.length} reviews</span>
+                            <span class="text-pink-400 text-xs font-semibold">Fan Favourite</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show all favourites modal
+        function showAllFavourites() {
+            const modal = document.getElementById('favourites-modal');
+            const container = document.getElementById('all-favourites-content');
+            
+            // Get all highly rated movies and series (rating >= 8.0)
+            const allFavourites = allMovies
+                .filter(movie => movie.rating >= 8.0)
+                .sort((a, b) => b.rating - a.rating);
+            
+            container.innerHTML = allFavourites.map(movie => {
+                const category = movies.bollywood.includes(movie) ? 'Bollywood' : 
+                               movies.hollywood.includes(movie) ? 'Hollywood' : 'Web Series';
+                const categoryColor = category === 'Bollywood' ? 'bg-orange-500' : 
+                                    category === 'Hollywood' ? 'bg-red-500' : 'bg-purple-500';
+                
+                return `
+                    <div class="movie-card bg-white bg-opacity-10 backdrop-blur-md rounded-2xl p-4 cursor-pointer relative" onclick="showMovieDetails(${movie.id}); closeFavouritesModal();">
+                        <!-- Category Badge -->
+                        <div class="absolute top-3 right-3 ${categoryColor} text-xs px-2 py-1 rounded-full text-white font-semibold z-10">
+                            ${category}
+                        </div>
+                        
+                        <!-- Heart Icon -->
+                        <div class="absolute top-3 left-3 text-pink-500 text-lg z-10">
+                            ❤️
+                        </div>
+                        
+                        ${movie.poster}
+                        <h3 class="text-lg font-bold mb-2">${movie.title}</h3>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-yellow-400 font-semibold">${movie.rating}/10 ⭐</span>
+                            <span class="text-gray-300 text-sm">${movie.year}</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-3">${movie.genre.split(',')[0]}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">${movie.reviews.length} reviews</span>
+                            <button class="text-yellow-400 hover:text-yellow-300 text-xs font-semibold">View Details →</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close favourites modal
+        function closeFavouritesModal() {
+            document.getElementById('favourites-modal').classList.add('hidden');
+        }
+
+        // Display top 10 movies and series
+        function displayTopLists() {
+            // Get top movies (combining Bollywood and Hollywood)
+            const allMoviesList = [...movies.bollywood, ...movies.hollywood];
+            const topMovies = allMoviesList
+                .sort((a, b) => b.rating - a.rating)
+                .slice(0, 5);
+            
+            // Get top series
+            const topSeries = movies.webseries
+                .sort((a, b) => b.rating - a.rating)
+                .slice(0, 5);
+            
+            // Display top movies
+            const moviesContainer = document.getElementById('top-movies-list');
+            moviesContainer.innerHTML = topMovies.map((movie, index) => `
+                <div class="flex items-center justify-between bg-white bg-opacity-5 rounded-lg p-4 hover:bg-opacity-10 transition-all cursor-pointer" onclick="showMovieDetails(${movie.id})">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-yellow-400 to-red-500 rounded-full flex items-center justify-center font-bold text-black">
+                            ${index + 1}
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-white">${movie.title}</h5>
+                            <p class="text-sm text-gray-300">${movie.year} • ${movie.genre.split(',')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-yellow-400 font-semibold">${movie.rating}</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Display top series
+            const seriesContainer = document.getElementById('top-series-list');
+            seriesContainer.innerHTML = topSeries.map((series, index) => `
+                <div class="flex items-center justify-between bg-white bg-opacity-5 rounded-lg p-4 hover:bg-opacity-10 transition-all cursor-pointer" onclick="showMovieDetails(${series.id})">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center font-bold text-white">
+                            ${index + 1}
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-white">${series.title}</h5>
+                            <p class="text-sm text-gray-300">${series.year} • ${series.genre.split(',')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-yellow-400 font-semibold">${series.rating}</span>
+                        <span class="text-yellow-400">⭐</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show movie details
+        function showMovieDetails(movieId) {
+            const movie = allMovies.find(m => m.id === movieId);
+            if (!movie) return;
+
+            document.getElementById('modal-title').textContent = movie.title;
+            document.getElementById('modal-content').innerHTML = `
+                <div class="mb-6">
+                    <div class="flex flex-wrap gap-4 mb-4">
+                        <span class="bg-yellow-500 text-black px-3 py-1 rounded-full font-semibold">${movie.rating}/10 ⭐</span>
+                        <span class="bg-blue-500 px-3 py-1 rounded-full">${movie.year}</span>
+                        <span class="bg-purple-500 px-3 py-1 rounded-full">${movie.genre}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-xl font-bold mb-4">User Reviews (${movie.reviews.length})</h4>
+                    <div class="space-y-4">
+                        ${movie.reviews.map(review => `
+                            <div class="bg-white bg-opacity-5 rounded-lg p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="font-semibold">${review.name}</span>
+                                    <span class="text-yellow-400">${review.rating}/10 ⭐</span>
+                                </div>
+                                <p class="text-gray-300">${review.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('movie-modal').classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('movie-modal').classList.add('hidden');
+        }
+
+        // Star rating functionality
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', function() {
+                userRating = parseInt(this.dataset.rating);
+                updateStarDisplay();
+                document.getElementById('rating-display').textContent = userRating;
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const rating = parseInt(this.dataset.rating);
+                highlightStars(rating);
+            });
+        });
+
+        document.getElementById('user-rating').addEventListener('mouseleave', function() {
+            updateStarDisplay();
+        });
+
+        function highlightStars(rating) {
+            document.querySelectorAll('.star').forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('filled');
+                } else {
+                    star.classList.remove('filled');
+                }
+            });
+        }
+
+        function updateStarDisplay() {
+            highlightStars(userRating);
+        }
+
+        // Profile form submission
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('profile-name').value;
+            const email = document.getElementById('profile-email').value;
+            const genre = document.getElementById('profile-genre').value;
+            const bio = document.getElementById('profile-bio').value;
+            
+            currentUser = {
+                name: name,
+                email: email,
+                genre: genre,
+                bio: bio,
+                memberSince: currentUser ? currentUser.memberSince : new Date().getFullYear()
+            };
+            
+            localStorage.setItem('cineReviewUser', JSON.stringify(currentUser));
+            loadUserReviews();
+            updateUserInterface();
+            
+            alert('Profile saved successfully! 🎉');
+        });
+
+        // Review form submission
+        document.getElementById('review-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('movie-title').value;
+            const industry = document.getElementById('movie-industry').value;
+            const reviewText = document.getElementById('review-text').value;
+            const reviewerName = currentUser ? currentUser.name : document.getElementById('reviewer-name').value;
+            
+            if (userRating === 0) {
+                alert('Please select a rating!');
+                return;
+            }
+            
+            // Create new movie entry or add to existing
+            const newReview = {
+                name: reviewerName,
+                rating: userRating,
+                text: reviewText
+            };
+            
+            // Add to user's personal reviews if logged in
+            if (currentUser) {
+                userReviews.push({
+                    movieTitle: title,
+                    rating: userRating,
+                    text: reviewText,
+                    date: new Date().toISOString()
+                });
+                saveUserReviews();
+            }
+            
+            let existingMovie = movies[industry].find(m => m.title.toLowerCase() === title.toLowerCase());
+            
+            if (existingMovie) {
+                existingMovie.reviews.push(newReview);
+                // Recalculate average rating
+                const avgRating = existingMovie.reviews.reduce((sum, r) => sum + r.rating, 0) / existingMovie.reviews.length;
+                existingMovie.rating = Math.round(avgRating * 10) / 10;
+            } else {
+                const newMovie = {
+                    id: allMovies.length + 1,
+                    title: title,
+                    rating: userRating,
+                    year: new Date().getFullYear(),
+                    genre: "User Submitted",
+                    reviews: [newReview]
+                };
+                movies[industry].push(newMovie);
+                allMovies.push(newMovie);
+            }
+            
+            // Reset form
+            document.getElementById('review-form').reset();
+            userRating = 0;
+            updateStarDisplay();
+            document.getElementById('rating-display').textContent = '0';
+            
+            alert('Review submitted successfully! 🎉');
+            showSection('home');
+        });
+
+        // Search functionality
+        function handleSearch(event) {
+            const searchTerm = event.target.value.toLowerCase().trim();
+            const searchResults = document.getElementById('search-results');
+            
+            if (searchTerm.length === 0) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+            
+            if (searchTerm.length < 2) {
+                return; // Wait for at least 2 characters
+            }
+            
+            // Search through all movies and series
+            const results = allMovies.filter(movie => 
+                movie.title.toLowerCase().includes(searchTerm) ||
+                movie.genre.toLowerCase().includes(searchTerm) ||
+                movie.year.toString().includes(searchTerm)
+            );
+            
+            if (results.length === 0) {
+                searchResults.innerHTML = `
+                    <div class="p-4 text-center text-gray-400">
+                        <div class="text-2xl mb-2">🔍</div>
+                        <p>No movies or series found for "${searchTerm}"</p>
+                        <p class="text-sm mt-1">Try searching with different keywords</p>
+                    </div>
+                `;
+                searchResults.classList.remove('hidden');
+                return;
+            }
+            
+            // Display search results
+            searchResults.innerHTML = results.map(movie => {
+                const category = movies.bollywood.includes(movie) ? 'Bollywood' : 
+                               movies.hollywood.includes(movie) ? 'Hollywood' : 'Web Series';
+                const categoryColor = category === 'Bollywood' ? 'bg-orange-500' : 
+                                    category === 'Hollywood' ? 'bg-red-500' : 'bg-purple-500';
+                
+                return `
+                    <div class="p-4 hover:bg-white hover:bg-opacity-10 cursor-pointer border-b border-white border-opacity-10 last:border-b-0" onclick="selectSearchResult(${movie.id})">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <h4 class="font-semibold text-white">${movie.title}</h4>
+                                    <span class="${categoryColor} text-xs px-2 py-1 rounded-full text-white">${category}</span>
+                                </div>
+                                <div class="flex items-center space-x-4 text-sm text-gray-300">
+                                    <span>${movie.year}</span>
+                                    <span>•</span>
+                                    <span>${movie.genre.split(',')[0]}</span>
+                                    <span>•</span>
+                                    <span class="text-yellow-400">${movie.rating}/10 ⭐</span>
+                                </div>
+                            </div>
+                            <div class="text-gray-400 text-sm">
+                                ${movie.reviews.length} reviews
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            searchResults.classList.remove('hidden');
+        }
+        
+        function selectSearchResult(movieId) {
+            // Hide search results
+            document.getElementById('search-results').classList.add('hidden');
+            document.getElementById('search-input').value = '';
+            
+            // Show movie details
+            showMovieDetails(movieId);
+        }
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            const searchContainer = event.target.closest('.relative');
+            const searchResults = document.getElementById('search-results');
+            
+            if (!searchContainer) {
+                searchResults.classList.add('hidden');
+            }
+        });
+        
+        // Handle Enter key in search
+        document.getElementById('search-input').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const searchResults = document.getElementById('search-results');
+                const firstResult = searchResults.querySelector('[onclick]');
+                if (firstResult && !searchResults.classList.contains('hidden')) {
+                    const movieId = firstResult.getAttribute('onclick').match(/\d+/)[0];
+                    selectSearchResult(parseInt(movieId));
+                }
+            }
+        });
+
+        // Initialize
+        displayFeaturedReviews();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'973b76c353c58e86',t:'MTc1NTk2MTA2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
